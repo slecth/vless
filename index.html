@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Configurações VLESS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            width: 100%;
+            max-width: 800px;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            color: white;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            color: white;
+            font-size: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+        }
+
+        .proxies-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .proxy-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+
+        .proxy-item input {
+            flex: 1;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-remove {
+            background: linear-gradient(135deg, #ff4757, #ff3838);
+            padding: 10px 15px;
+            width: auto;
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, #00d2d3, #00a8ff);
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        .btn-generate {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2em;
+        }
+
+        .btn-copy {
+            background: linear-gradient(135deg, #00b894, #00a085);
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2em;
+            margin-top: 20px;
+        }
+
+        .results {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .config-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            color: white;
+            font-family: monospace;
+            font-size: 12px;
+            word-break: break-all;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .counter {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            color: white;
+            font-weight: 600;
+        }
+
+        .proxy-count {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 1.1em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Gerador VLESS</h1>
+        
+        <div class="form-group">
+            <label for="uuid">UUID (Obrigatório)</label>
+            <input type="text" id="uuid" placeholder="Digite o UUID" value="008b2e03-b60a-4f50-adeb-faeac8ea504f">
+        </div>
+
+        <div class="form-group">
+            <label>Proxies (Obrigatório)</label>
+            <div class="counter">
+                <span>Quantidade de Configs:</span>
+                <div class="proxy-count" id="proxyCount">1</div>
+            </div>
+            <div class="proxies-container" id="proxiesContainer">
+                <div class="proxy-item">
+                    <input type="text" class="proxy-input" placeholder="Digite o proxy" value="104.17.70.206" oninput="updateProxyCount()">
+                    <button class="btn btn-remove" onclick="removeProxy(this)">-</button>
+                </div>
+            </div>
+            <button class="btn btn-add" onclick="addProxy()">+ Adicionar Proxy</button>
+        </div>
+
+        <div class="form-group">
+            <label for="port">Porta (Obrigatório)</label>
+            <input type="text" id="port" placeholder="Digite a porta" value="8080">
+        </div>
+
+        <div class="form-group">
+            <label for="host">Host Domínio (Obrigatório)</label>
+            <input type="text" id="host" placeholder="Digite o host domínio" value="ws.developerws.com">
+        </div>
+
+        <div class="form-group">
+            <label for="configName">Nome da Configuração (Obrigatório)</label>
+            <input type="text" id="configName" placeholder="Digite o nome da configuração" value="VIVO CONTROLE">
+        </div>
+
+        <button class="btn btn-generate" onclick="generateConfigs()">Gerar Configurações</button>
+
+        <div class="results" id="results" style="display: none;">
+            <h3 style="color: white; margin-bottom: 15px;">Configurações Geradas:</h3>
+            <div id="configsList"></div>
+        </div>
+
+        <button class="btn btn-copy" onclick="copyConfigs()" style="display: none;" id="copyBtn">Copiar Configurações</button>
+    </div>
+
+    <script>
+        function updateProxyCount() {
+            const proxyInputs = document.querySelectorAll('.proxy-input');
+            const validProxies = Array.from(proxyInputs).filter(input => input.value.trim() !== '').length;
+            document.getElementById('proxyCount').textContent = validProxies;
+        }
+
+        function addProxy() {
+            const container = document.getElementById('proxiesContainer');
+            const proxyItem = document.createElement('div');
+            proxyItem.className = 'proxy-item';
+            proxyItem.innerHTML = `
+                <input type="text" class="proxy-input" placeholder="Digite o proxy" oninput="updateProxyCount()">
+                <button class="btn btn-remove" onclick="removeProxy(this)">-</button>
+            `;
+            container.appendChild(proxyItem);
+            updateProxyCount();
+        }
+
+        function removeProxy(button) {
+            const container = document.getElementById('proxiesContainer');
+            if (container.children.length > 1) {
+                button.parentElement.remove();
+                updateProxyCount();
+            }
+        }
+
+        function generateConfigs() {
+            const uuid = document.getElementById('uuid').value;
+            const port = document.getElementById('port').value;
+            const host = document.getElementById('host').value;
+            const configName = document.getElementById('configName').value;
+            
+            const proxyInputs = document.querySelectorAll('.proxy-input');
+            const proxies = Array.from(proxyInputs).map(input => input.value).filter(proxy => proxy.trim() !== '');
+
+            if (!uuid || !port || !host || !configName || proxies.length === 0) {
+                alert('Por favor, preencha todos os campos obrigatórios!');
+                return;
+            }
+
+            const configsList = document.getElementById('configsList');
+            configsList.innerHTML = '';
+
+            proxies.forEach((proxy, index) => {
+                const nameSuffix = proxies.length > 1 ? (index + 1) : '';
+                
+                const config = `vless://${uuid}@${proxy}:${port}?path=%2Fws%2F&security=none&encryption=none&host=${host}&type=ws#${configName}${nameSuffix}`;
+                
+                const configElement = document.createElement('div');
+                configElement.className = 'config-item';
+                configElement.textContent = config;
+                configsList.appendChild(configElement);
+            });
+
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('copyBtn').style.display = 'block';
+        }
+
+        function copyConfigs() {
+            const configElements = document.querySelectorAll('.config-item');
+            const configs = Array.from(configElements).map(el => el.textContent).join('\n');
+            
+            navigator.clipboard.writeText(configs).then(() => {
+                const originalText = document.getElementById('copyBtn').textContent;
+                document.getElementById('copyBtn').textContent = 'Copiado!';
+                setTimeout(() => {
+                    document.getElementById('copyBtn').textContent = originalText;
+                }, 2000);
+            });
+        }
+
+        updateProxyCount();
+    </script>
+</body>
+</html>
